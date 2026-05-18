@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TruckTrack — Your customers always know where you're parked</title>
+<meta name="description" content="A live location tracker for food truck owners. Share a link, flip Open, watch hungry customers roll in." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Righteous&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ---------- tokens ---------- */
+  :root {
+    --navy:      #0e1530;
+    --navy-2:    #161e3d;
+    --charcoal:  #1a1a2e;
+    --cream:     #f5ead2;
+    --cream-2:   #fff7e1;
+    --red:       #e63946;
+    --red-deep:  #b9202e;
+    --yellow:    #ffc857;
+    --yellow-2:  #ffb627;
+    --neon:      #39ff14;
+    --neon-soft: #6fffae;
+    --ink:       #0a0f1f;
+
+    --display:   "Bebas Neue", "Oswald", Impact, sans-serif;
+    --label:     "Righteous", "Bebas Neue", Impact, sans-serif;
+    --body:      "DM Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+    --mono:      "JetBrains Mono", ui-monospace, monospace;
+
+    --r-sm: 6px;
+    --r-md: 12px;
+    --r-lg: 22px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--navy);
+    color: var(--cream);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  /* page background — subtle checker grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1200px 800px at 80% -10%, rgba(255, 200, 87, 0.08), transparent 60%),
+      radial-gradient(1000px 700px at -10% 30%, rgba(230, 57, 70, 0.10), transparent 60%),
+      linear-gradient(180deg, var(--navy), var(--charcoal));
+    z-index: -2;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .wrap {
+    width: min(1180px, 92vw);
+    margin: 0 auto;
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(14, 21, 48, 0.72);
+    border-bottom: 1px solid rgba(255, 200, 87, 0.18);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--cream);
+  }
+  .brand-mark {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background:
+      conic-gradient(from 45deg, var(--yellow) 0 25%, var(--ink) 0 50%, var(--yellow) 0 75%, var(--ink) 0);
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--yellow), 0 8px 18px rgba(0,0,0,.35);
+    position: relative;
+  }
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 6px;
+    background: var(--red);
+    box-shadow: inset 0 -4px 0 var(--red-deep);
+    /* tiny truck */
+    clip-path: polygon(0 60%, 55% 60%, 55% 30%, 80% 30%, 100% 55%, 100% 100%, 0 100%);
+  }
+  .brand-name {
+    font-family: var(--display);
+    font-size: 30px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .brand-name .dot { color: var(--yellow); }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-family: var(--label);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+  .nav-links a { text-decoration: none; opacity: .82; }
+  .nav-links a:hover { opacity: 1; color: var(--yellow); }
+  .nav-cta {
+    background: var(--red);
+    color: var(--cream);
+    border: none;
+    font-family: var(--label);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-size: 13px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 0 0 2px var(--ink), 0 0 22px rgba(230,57,70,.55);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 2px var(--ink), 0 0 32px rgba(230,57,70,.85);
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    padding: 70px 0 100px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    padding: 8px 12px;
+    border: 1px dashed rgba(255, 200, 87, .55);
+    border-radius: 999px;
+    background: rgba(255,200,87,.06);
+  }
+  .eyebrow .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 12px var(--neon);
+    animation: blink 1.6s infinite;
+  }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  h1.hero-title {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(56px, 7.5vw, 108px);
+    line-height: .92;
+    letter-spacing: 1px;
+    margin: 22px 0 18px;
+    color: var(--cream-2);
+    text-wrap: balance;
+  }
+  h1.hero-title .accent {
+    color: var(--yellow);
+    text-shadow: 0 0 24px rgba(255, 200, 87, .35);
+  }
+  h1.hero-title .strike {
+    position: relative;
+    color: var(--red);
+    text-shadow: 0 0 18px rgba(230, 57, 70, .45);
+  }
+  h1.hero-title .strike::after {
+    content: "";
+    position: absolute;
+    left: -4px; right: -4px;
+    bottom: 8%;
+    height: 8px;
+    background: var(--neon);
+    border-radius: 4px;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 0 18px var(--neon);
+    opacity: .85;
+    z-index: -1;
+  }
+
+  .hero-sub {
+    font-size: 19px;
+    max-width: 480px;
+    opacity: .88;
+    margin: 0 0 32px;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    font-family: var(--label);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    font-size: 14px;
+    padding: 16px 22px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: var(--cream);
+    box-shadow: 0 0 0 2px var(--ink), 0 8px 0 var(--red-deep), 0 0 32px rgba(230,57,70,.55);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ink), 0 10px 0 var(--red-deep), 0 0 42px rgba(230,57,70,.8); }
+  .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 2px var(--ink), 0 2px 0 var(--red-deep), 0 0 20px rgba(230,57,70,.5); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 2px solid rgba(245, 234, 210, .35);
+  }
+  .btn-ghost:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .hero-meta {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 26px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(245, 234, 210, .65);
+  }
+  .hero-meta .ck {
+    color: var(--neon);
+    margin-right: 6px;
+    text-shadow: 0 0 8px var(--neon);
+  }
+
+  /* ---------- phone mockup ---------- */
+  .phone-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 30px 0;
+  }
+  .phone-stage::before {
+    /* neon glow puddle */
+    content: "";
+    position: absolute;
+    width: 110%;
+    height: 110%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(230,57,70,.35), rgba(255,200,87,.12) 50%, transparent 70%);
+    filter: blur(20px);
+    z-index: 0;
+  }
+  .phone {
+    position: relative;
+    width: 320px;
+    height: 640px;
+    background: #0b1024;
+    border-radius: 46px;
+    box-shadow:
+      inset 0 0 0 3px #2a2f4a,
+      inset 0 0 0 6px #0b1024,
+      0 0 0 10px #181d36,
+      0 0 0 12px var(--yellow),
+      0 30px 60px rgba(0,0,0,.55),
+      0 0 60px rgba(230, 57, 70, .35),
+      0 0 80px rgba(255, 200, 87, .25);
+    z-index: 1;
+    overflow: hidden;
+  }
+  .phone::before {
+    /* notch */
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 50%; transform: translateX(-50%);
+    width: 110px; height: 26px;
+    background: #060914;
+    border-radius: 0 0 16px 16px;
+    z-index: 10;
+  }
+  .phone-screen {
+    position: absolute;
+    inset: 14px;
+    border-radius: 36px;
+    overflow: hidden;
+    background: #f3e9d2;
+    display: flex;
+    flex-direction: column;
+  }
+  /* status bar */
+  .status-bar {
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding: 0 22px 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #0e1530;
+    font-weight: 700;
+  }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons span {
+    display: inline-block;
+    width: 4px; height: 8px;
+    background: #0e1530;
+    border-radius: 1px;
+  }
+  .status-icons span:nth-child(2) { height: 10px; }
+  .status-icons span:nth-child(3) { height: 12px; }
+  .status-icons .batt {
+    width: 22px; height: 11px;
+    border: 1.5px solid #0e1530;
+    border-radius: 3px;
+    position: relative;
+    background: transparent;
+  }
+  .status-icons .batt::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    width: 70%;
+    background: #0e1530;
+    border-radius: 1px;
+  }
+  .status-icons .batt::after {
+    content: "";
+    position: absolute;
+    right: -4px; top: 50%;
+    transform: translateY(-50%);
+    width: 2px; height: 5px;
+    background: #0e1530;
+    border-radius: 0 1px 1px 0;
+  }
+
+  /* app header */
+  .app-header {
+    padding: 6px 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f3e9d2;
+    border-bottom: 2px dashed #c9bb98;
+  }
+  .app-header .title {
+    font-family: var(--display);
+    font-size: 26px;
+    color: #0e1530;
+    letter-spacing: 1.5px;
+    line-height: 1;
+  }
+  .app-header .title em {
+    font-style: normal;
+    color: var(--red);
+  }
+  .app-header .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background:
+      conic-gradient(var(--yellow) 0 25%, var(--ink) 0 50%, var(--yellow) 0 75%, var(--ink) 0);
+    box-shadow: 0 0 0 2px #0e1530;
+  }
+
+  /* map */
+  .map {
+    position: relative;
+    flex: 1;
+    background:
+      linear-gradient(180deg, #c8d8ce, #b4c8bc);
+    overflow: hidden;
+  }
+  .map::before {
+    /* roads */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 38%, #efe6d0 38% 42%, transparent 42%),
+      linear-gradient(180deg, transparent 55%, #efe6d0 55% 60%, transparent 60%),
+      linear-gradient(70deg, transparent 70%, #efe6d0 70% 73%, transparent 73%);
+  }
+  .map::after {
+    /* grid + city blocks */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(14,21,48,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,21,48,.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mix-blend-mode: multiply;
+  }
+  .blocks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .blocks i {
+    position: absolute;
+    background: rgba(14,21,48,.07);
+    border-radius: 3px;
+  }
+  .blocks i:nth-child(1) { left: 8%; top: 14%; width: 22%; height: 30%; }
+  .blocks i:nth-child(2) { left: 46%; top: 8%; width: 18%; height: 18%; }
+  .blocks i:nth-child(3) { left: 68%; top: 22%; width: 16%; height: 26%; }
+  .blocks i:nth-child(4) { left: 12%; top: 64%; width: 26%; height: 22%; }
+  .blocks i:nth-child(5) { left: 56%; top: 66%; width: 28%; height: 24%; }
+
+  /* truck marker */
+  .marker {
+    position: absolute;
+    left: 50%; top: 48%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+  }
+  .beacon {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 26px; height: 26px;
+    transform: translate(-50%, -50%);
+    background: var(--neon);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(57,255,20,.35), 0 0 18px var(--neon);
+    z-index: 2;
+  }
+  .beacon::before, .beacon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(57,255,20, .45);
+    animation: pulse 1.8s cubic-bezier(.2,.7,.2,1) infinite;
+  }
+  .beacon::after { animation-delay: .9s; }
+  @keyframes pulse {
+    0%   { transform: scale(1);   opacity: .8; }
+    100% { transform: scale(3.6); opacity: 0;  }
+  }
+  .truck-pin {
+    position: relative;
+    z-index: 3;
+    width: 64px; height: 64px;
+    background: var(--red);
+    border-radius: 18px 18px 18px 4px;
+    transform: rotate(-2deg);
+    box-shadow: 0 0 0 3px var(--ink), 0 12px 24px rgba(0,0,0,.4);
+    display: grid;
+    place-items: center;
+  }
+  .truck-pin svg { width: 36px; height: 36px; color: var(--cream-2); }
+
+  /* live now banner */
+  .live-banner {
+    position: absolute;
+    top: 14px; left: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--neon);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-family: var(--label);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 0 18px rgba(57,255,20,.45);
+    z-index: 5;
+  }
+  .live-banner .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+    animation: blink 1.2s infinite;
+  }
+  .eta-chip {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--cream-2);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    z-index: 5;
+  }
+
+  /* bottom card */
+  .card-sheet {
+    position: relative;
+    background: var(--cream-2);
+    color: var(--ink);
+    margin: 0;
+    padding: 14px 16px 16px;
+    border-top: 3px solid var(--ink);
+    box-shadow: 0 -6px 18px rgba(0,0,0,.12);
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .truck-title {
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .truck-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: .65;
+    margin-top: 4px;
+  }
+  .status-tag {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .status-tag.open { background: var(--neon); color: var(--ink); }
+  .status-tag.closed { background: var(--red); color: var(--cream-2); }
+  .btn-direct {
+    width: 100%;
+    background: var(--ink);
+    color: var(--cream-2);
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--label);
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000, 0 0 18px rgba(255,200,87,.35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-direct:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #000, 0 0 24px rgba(255,200,87,.55); }
+  .btn-direct:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+
+  /* small floating "ticket" sticker */
+  .sticker {
+    position: absolute;
+    background: var(--yellow);
+    color: var(--ink);
+    font-family: var(--label);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(-6deg);
+    z-index: 2;
+  }
+  .sticker.s1 { top: 20px; left: -36px; }
+  .sticker.s2 { bottom: 60px; right: -40px; background: var(--cream-2); transform: rotate(5deg); }
+  @media (max-width: 700px) {
+    .sticker { display: none; }
+  }
+
+  /* ---------- generic section ---------- */
+  section { padding: 90px 0; position: relative; }
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 50px;
+  }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before {
+    content: "";
+    width: 30px; height: 2px;
+    background: var(--yellow);
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(40px, 5.2vw, 76px);
+    line-height: .95;
+    letter-spacing: 1.5px;
+    margin: 0;
+    color: var(--cream-2);
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .section-title .y { color: var(--yellow); }
+  .section-title .r { color: var(--red); }
+
+  /* checkerboard divider band */
+  .checker-band {
+    height: 26px;
+    background:
+      linear-gradient(90deg, var(--yellow) 50%, var(--ink) 50%) 0 0 / 52px 26px,
+      var(--yellow);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+  .checker-band.alt {
+    background:
+      linear-gradient(90deg, var(--red) 50%, var(--cream-2) 50%) 0 0 / 52px 26px,
+      var(--red);
+  }
+
+  /* ---------- how it works (tickets) ---------- */
+  .tickets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  @media (max-width: 880px) {
+    .tickets { grid-template-columns: 1fr; }
+  }
+  .ticket {
+    --notch: 18px;
+    position: relative;
+    background: var(--cream-2);
+    color: var(--ink);
+    padding: 28px 26px 26px;
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 var(--ink), 0 0 0 3px var(--ink);
+    transition: transform .2s ease;
+  }
+  .ticket:hover { transform: translate(-2px, -3px); }
+  .ticket::before, .ticket::after {
+    content: "";
+    position: absolute;
+    width: var(--notch); height: var(--notch);
+    background: var(--navy);
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .ticket::before { left: calc(var(--notch) * -.5 - 1.5px); }
+  .ticket::after  { right: calc(var(--notch) * -.5 - 1.5px); }
+  .ticket .perf {
+    position: absolute;
+    left: 12px; right: 12px;
+    top: 50%;
+    height: 0;
+    border-top: 2px dashed rgba(14,21,48,.25);
+  }
+  .ticket-num {
+    font-family: var(--display);
+    font-size: 88px;
+    line-height: 1;
+    color: var(--red);
+    text-shadow:
+      2px 2px 0 var(--ink),
+      0 0 20px rgba(230,57,70,.4);
+    margin-bottom: 6px;
+  }
+  .ticket-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(14,21,48,.55);
+    margin-bottom: 8px;
+  }
+  .ticket h3 {
+    font-family: var(--display);
+    font-size: 30px;
+    letter-spacing: 1.5px;
+    margin: 0 0 10px;
+    line-height: 1;
+  }
+  .ticket p { margin: 0; font-size: 15px; line-height: 1.5; color: rgba(14,21,48,.78); }
+  .ticket-stamp {
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(14,21,48,.45);
+    border-top: 1px dashed rgba(14,21,48,.2);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ---------- features grid ---------- */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  @media (max-width: 980px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .features { grid-template-columns: 1fr; } }
+
+  .feat {
+    background: rgba(255,255,255, 0.03);
+    border: 1px solid rgba(255, 200, 87, .18);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .feat:hover {
+    transform: translateY(-3px);
+    border-color: var(--yellow);
+    background: rgba(255,200,87,.06);
+  }
+  .feat-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    border: 2px solid var(--yellow);
+    box-shadow: 0 0 18px rgba(255,200,87,.25);
+  }
+  .feat-icon svg { width: 30px; height: 30px; color: var(--yellow); }
+  .feat h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 1.3px;
+    margin: 0 0 8px;
+    color: var(--cream-2);
+  }
+  .feat p {
+    margin: 0;
+    font-size: 15px;
+    color: rgba(245, 234, 210, .72);
+  }
+  .feat-tag {
+    position: absolute;
+    top: 18px; right: 18px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--neon);
+    opacity: .8;
+  }
+
+  /* ---------- demo widget ---------- */
+  .demo-wrap {
+    position: relative;
+    padding: 80px 0 110px;
+  }
+  .demo-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(255,200,87,.04), transparent 30%),
+      repeating-linear-gradient(45deg, rgba(245,234,210,.04) 0 18px, transparent 18px 36px);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    z-index: 0;
+  }
+  .demo-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 50px;
+    align-items: center;
+  }
+  @media (max-width: 980px) {
+    .demo-grid { grid-template-columns: 1fr; }
+  }
+  .demo-copy h2 {
+    font-family: var(--display);
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: .95;
+    letter-spacing: 1.4px;
+    margin: 14px 0 16px;
+    color: var(--cream-2);
+  }
+  .demo-copy p {
+    color: rgba(245,234,210,.8);
+    max-width: 460px;
+    margin: 0 0 22px;
+  }
+  .demo-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .stat {
+    border: 1px dashed rgba(255,200,87,.4);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: rgba(14,21,48,.4);
+  }
+  .stat .n {
+    font-family: var(--display);
+    font-size: 38px;
+    line-height: 1;
+    color: var(--yellow);
+    letter-spacing: 1px;
+  }
+  .stat .l {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: .7;
+    margin-top: 6px;
+  }
+
+  /* ---------- demo phone (larger) ---------- */
+  .phone-stage--big { padding: 0; }
+  .phone--big {
+    width: 360px;
+    height: 720px;
+  }
+
+  .toggle-row {
+    display: flex;
+    background: var(--ink);
+    border-radius: 999px;
+    padding: 4px;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .toggle-row button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--cream-2);
+    padding: 9px 10px;
+    font-family: var(--label);
+    font-size: 12px;
+    letter-spacing: 1.6px;
+    border-radius: 999px;
+    cursor: pointer;
+    z-index: 1;
+    transition: color .2s ease;
+  }
+  .toggle-row button.active {
+    color: var(--ink);
+  }
+  .toggle-pill {
+    position: absolute;
+    top: 4px; bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    background: var(--neon);
+    border-radius: 999px;
+    transition: transform .25s cubic-bezier(.4,.2,.2,1), background .25s ease;
+    box-shadow: 0 0 14px rgba(57,255,20,.6);
+  }
+  .toggle-row[data-state="closed"] .toggle-pill {
+    transform: translateX(100%);
+    background: var(--red);
+    box-shadow: 0 0 14px rgba(230,57,70,.7);
+  }
+
+  /* ---------- about ---------- */
+  .about {
+    padding: 90px 0;
+    text-align: center;
+  }
+  .stamp {
+    position: relative;
+    display: inline-block;
+    padding: 28px 36px;
+    border: 4px double var(--yellow);
+    border-radius: 18px;
+    color: var(--yellow);
+    font-family: var(--display);
+    font-size: 30px;
+    letter-spacing: 3px;
+    transform: rotate(-3deg);
+    margin-bottom: 28px;
+    text-shadow: 0 0 12px rgba(255,200,87,.5);
+    box-shadow: 0 0 0 4px rgba(255,200,87,.08), 0 0 30px rgba(255,200,87,.2);
+  }
+  .stamp::before, .stamp::after {
+    content: "";
+    position: absolute;
+    width: 20px; height: 20px;
+    border: 2px solid var(--yellow);
+    border-radius: 50%;
+    opacity: .35;
+  }
+  .stamp::before { top: -10px; left: -10px; }
+  .stamp::after  { bottom: -10px; right: -10px; }
+
+  .about p {
+    max-width: 56ch;
+    margin: 0 auto 22px;
+    font-size: 18px;
+    color: rgba(245,234,210,.85);
+  }
+  .about a { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
+  .about a:hover { color: var(--cream-2); }
+
+  /* ---------- footer ---------- */
+  footer {
+    padding: 40px 0 60px;
+    border-top: 1px dashed rgba(255,200,87,.25);
+  }
+  .foot-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(245,234,210,.6);
+  }
+  .foot-inner a { color: var(--cream-2); text-decoration: none; }
+  .foot-inner a:hover { color: var(--yellow); }
+  .foot-links { display: flex; gap: 22px; }
+
+  /* utility */
+  .glow-y { text-shadow: 0 0 14px rgba(255,200,87,.45); }
+  .glow-r { text-shadow: 0 0 14px rgba(230,57,70,.45); }
+
+  /* ---------- mobile: all small screens ---------- */
+  @media (max-width: 640px) {
+    .wrap { width: min(1180px, 96vw); }
+
+    .nav-inner { padding: 10px 0; }
+    .brand-name { font-size: 24px; }
+    .brand-mark { width: 34px; height: 34px; }
+    .nav-cta { padding: 10px 14px; font-size: 12px; }
+
+    .hero { padding: 44px 0 60px; }
+    .hero-grid { gap: 32px; }
+    .hero-copy { text-align: center; }
+    .eyebrow { align-self: center; }
+    h1.hero-title { font-size: clamp(48px, 13vw, 72px); text-align: center; }
+    .hero-sub { font-size: 16px; margin-bottom: 24px; text-align: center; max-width: 100%; }
+    .hero-ctas { gap: 10px; justify-content: center; }
+    .btn { font-size: 13px; padding: 14px 18px; }
+    .hero-meta { gap: 10px 18px; font-size: 11px; justify-content: center; }
+
+    section { padding: 60px 0; }
+
+    /* centered section headers */
+    .section-head {
+      align-items: center;
+      text-align: center;
+      margin-bottom: 32px;
+      gap: 10px;
+    }
+    .section-title { max-width: 100%; text-align: center; }
+    .section-tag { justify-content: center; }
+    .section-tag::before { display: none; }
+
+    /* demo section copy: center when stacked */
+    .demo-copy { text-align: center; }
+    .demo-copy p { margin-left: auto; margin-right: auto; }
+    .demo-copy .hero-ctas { justify-content: center; }
+    .demo-copy .demo-stats { margin-top: 24px; }
+
+    .tickets { gap: 20px; }
+    .ticket { padding: 22px 20px 20px; }
+    .ticket-num { font-size: 66px; }
+    .ticket h3 { font-size: 24px; }
+
+    .features { gap: 14px; }
+    .feat { padding: 18px; }
+    .feat h3 { font-size: 22px; }
+
+    .demo-wrap { padding: 60px 0 80px; }
+    .demo-grid { gap: 36px; }
+    .demo-copy h2 { font-size: clamp(32px, 9vw, 52px); }
+    .demo-stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { padding: 10px 12px; }
+    .stat .n { font-size: 28px; }
+    .stat .l { font-size: 9px; }
+
+    .about { padding: 60px 0; }
+    .about p { font-size: 16px; }
+    .stamp { font-size: 22px; padding: 20px 24px; }
+
+    footer { padding: 30px 0 44px; }
+    .foot-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .foot-links { flex-wrap: wrap; gap: 14px; }
+  }
+
+  /* ---------- mobile: scale down phone mockups to avoid overflow ---------- */
+  @media (max-width: 640px) {
+    .phone-stage { padding: 16px 0; }
+    .phone {
+      width: min(320px, 84vw);
+      height: min(640px, 168vw);
+      border-radius: calc(min(320px, 84vw) * 0.144);
+    }
+    .phone--big {
+      width: min(340px, 88vw);
+      height: min(680px, 176vw);
+    }
+    .phone::before {
+      width: min(110px, 29vw);
+    }
+    .phone-screen { border-radius: calc(min(320px, 84vw) * 0.113); }
+  }
+
+  /* ---------- mobile: very small phones (≤ 390px) ---------- */
+  @media (max-width: 390px) {
+    .brand-name { font-size: 21px; letter-spacing: 1px; }
+    .nav-cta { font-size: 11px; padding: 9px 12px; }
+
+    h1.hero-title { font-size: clamp(40px, 12vw, 56px); }
+    .hero-sub { font-size: 15px; }
+    .btn { font-size: 12px; padding: 13px 16px; gap: 8px; }
+
+    .demo-stats { grid-template-columns: 1fr 1fr; }
+    .demo-stats .stat:last-child { grid-column: span 2; }
+
+    .ticket-num { font-size: 54px; }
+    .ticket h3 { font-size: 20px; }
+    .ticket p { font-size: 14px; }
+  }
+
+  /* ---------- mobile: ensure tap targets are ≥ 44px ---------- */
+  @media (max-width: 640px) {
+    .btn { min-height: 44px; }
+    .nav-cta { min-height: 40px; }
+    .btn-direct { min-height: 48px; }
+    .toggle-row button { min-height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand" aria-label="TruckTrack home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">TRUCK<span class="dot">·</span>TRACK</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it Works</a>
+      <a href="#features">Features</a>
+      <a href="#demo">Demo</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="nav-cta" type="button"
+      data-cal-link="cameron-mccann-9prmcz/cwmccann"
+      data-cal-namespace="cwmccann"
+      data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>Book a Demo</button>
+  </div>
+</header>
+
+<a id="top"></a>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="pulse"></span> Now serving · live location for food trucks</span>
+      <h1 class="hero-title">
+        Your customers always know <span class="accent">where</span> <span class="strike">you're parked.</span>
+      </h1>
+      <p class="hero-sub">
+        TruckTrack puts your truck on a live map and gives you a single shareable link.
+        Flip Open. Drive somewhere new. The line shows up before you do.
+      </p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" type="button"
+          data-cal-link="cameron-mccann-9prmcz/cwmccann"
+          data-cal-namespace="cwmccann"
+          data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>
+          Book a 15-min demo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+        <a class="btn btn-ghost" href="#demo">Try the demo →</a>
+      </div>
+      <div class="hero-meta">
+        <span><span class="ck">✓</span> Built for solo operators</span>
+        <span><span class="ck">✓</span> No app for your customers</span>
+        <span><span class="ck">✓</span> Works on every phone</span>
+      </div>
+    </div>
+
+    <div class="phone-stage">
+      <div class="sticker s1">Live · Now ★</div>
+      <div class="sticker s2">No app required</div>
+
+      <div class="phone" role="img" aria-label="TruckTrack app showing a live truck location on a map">
+        <div class="phone-screen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-icons" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span style="margin-left:6px; width:14px; height:8px; background:transparent; border:1.5px solid #0e1530; border-radius:2px;"></span>
+              <span class="batt"></span>
+            </div>
+          </div>
+
+          <div class="app-header">
+            <div>
+              <div class="title">TRUCK<em>·</em>TRACK</div>
+              <div class="truck-sub" style="margin-top:2px">Mel's Diner-on-Wheels</div>
+            </div>
+            <div class="avatar"></div>
+          </div>
+
+          <div class="map" aria-hidden="true">
+            <div class="live-banner"><span class="dot"></span> Live Now</div>
+            <div class="eta-chip">SE Division · 0.4mi</div>
+            <div class="blocks"><i></i><i></i><i></i><i></i><i></i></div>
+
+            <div class="marker">
+              <span class="beacon"></span>
+              <div class="truck-pin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 17V7a1 1 0 0 1 1-1h11v11"/>
+                  <path d="M13 10h5l3 3v4h-8z"/>
+                  <circle cx="6" cy="18" r="2"/>
+                  <circle cx="17" cy="18" r="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-sheet">
+            <div class="card-row">
+              <div>
+                <div class="truck-title">MEL'S DINER-ON-WHEELS</div>
+                <div class="truck-sub">SE Division &amp; 30th · Until 9pm</div>
+              </div>
+              <span class="status-tag open">OPEN ●</span>
+            </div>
+            <button class="btn-direct" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5-5 5-5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+              Get Directions
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="checker-band" aria-hidden="true"></div>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag">Order 01 · Setup</span>
+      <h2 class="section-title">Three steps. <span class="y">Hot &amp; ready.</span></h2>
+    </div>
+
+    <div class="tickets">
+      <article class="ticket">
+        <span class="perf" aria-hidden="true"></span>
+        <div class="ticket-num">01</div>
+        <div class="ticket-eyebrow">Step One</div>
+        <h3>Set your location</h3>
+        <p>Pull up to today's spot, hit <b>Park Here</b>. Your pin drops on the map with a pulsing live beacon — accurate to the curb.</p>
+        <div class="ticket-stamp"><span># 0001</span><span>15 sec</span></div>
+      </article>
+
+      <article class="ticket">
+        <span class="perf" aria-hidden="true"></span>
+        <div class="ticket-num">02</div>
+        <div class="ticket-eyebrow">Step Two</div>
+        <h3>Share your link</h3>
+        <p>Drop your <b>trucktrack.app/yourname</b> link in your Instagram bio, website, signage — anywhere. One link, forever.</p>
+        <div class="ticket-stamp"><span># 0002</span><span>Once · ever</span></div>
+      </article>
+
+      <article class="ticket">
+        <span class="perf" aria-hidden="true"></span>
+        <div class="ticket-num">03</div>
+        <div class="ticket-eyebrow">Step Three</div>
+        <h3>Customers find you live</h3>
+        <p>Hungry folks tap the link, see exactly where you are right now, and tap <b>Get Directions</b>. No app to download.</p>
+        <div class="ticket-stamp"><span># 0003</span><span>Real-time</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="checker-band alt" aria-hidden="true"></div>
+
+<!-- ============ FEATURES ============ -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag">Order 02 · Specials</span>
+      <h2 class="section-title">Everything on the <span class="r">menu.</span></h2>
+    </div>
+
+    <div class="features">
+      <div class="feat">
+        <span class="feat-tag">// gps</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-7.58-7-13a7 7 0 0 1 14 0c0 5.42-7 13-7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </div>
+        <h3>Live GPS beacon</h3>
+        <p>A real-time pulsing pin on the map. Customers can watch you arrive.</p>
+      </div>
+
+      <div class="feat">
+        <span class="feat-tag">// toggle</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>
+        </div>
+        <h3>Open / Closed switch</h3>
+        <p>Big chunky toggle. One tap and your status is live to everyone watching.</p>
+      </div>
+
+      <div class="feat">
+        <span class="feat-tag">// share</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+        </div>
+        <h3>Shareable link</h3>
+        <p>One URL for IG bio, website, signage, texts. Set once, never update.</p>
+      </div>
+
+      <div class="feat">
+        <span class="feat-tag">// dashboard</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        </div>
+        <h3>Mobile-first dashboard</h3>
+        <p>Designed for the driver's seat — big tap targets, glove-friendly buttons.</p>
+      </div>
+
+      <div class="feat">
+        <span class="feat-tag">// zero-install</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+        </div>
+        <h3>No app for customers</h3>
+        <p>Tap the link, see the truck. Works on any phone, any browser, any age.</p>
+      </div>
+
+      <div class="feat">
+        <span class="feat-tag">// realtime</span>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <h3>Real-time updates</h3>
+        <p>Move blocks, change neighborhoods, post specials — it's all live in seconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section id="demo" class="demo-wrap">
+  <div class="demo-bg" aria-hidden="true"></div>
+  <div class="wrap demo-grid">
+
+    <div class="phone-stage phone-stage--big">
+      <div class="phone phone--big" role="img" aria-label="Interactive demo phone">
+        <div class="phone-screen">
+          <div class="status-bar">
+            <span>12:34</span>
+            <div class="status-icons" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span style="margin-left:6px; width:14px; height:8px; background:transparent; border:1.5px solid #0e1530; border-radius:2px;"></span>
+              <span class="batt"></span>
+            </div>
+          </div>
+
+          <div class="app-header">
+            <div>
+              <div class="title">TRUCK<em>·</em>TRACK</div>
+              <div class="truck-sub" style="margin-top:2px">Driver Dashboard</div>
+            </div>
+            <div class="avatar"></div>
+          </div>
+
+          <!-- toggle -->
+          <div style="padding: 14px 16px 0; background:#f3e9d2;">
+            <div class="toggle-row" data-state="open" id="demoToggle" role="tablist" aria-label="Open or Closed">
+              <div class="toggle-pill" aria-hidden="true"></div>
+              <button class="active" data-state="open" type="button">OPEN 🟢</button>
+              <button data-state="closed" type="button">CLOSED 🔴</button>
+            </div>
+          </div>
+
+          <div class="map" aria-hidden="true" id="demoMap">
+            <div class="live-banner" id="demoBanner"><span class="dot"></span> Live · Open</div>
+            <div class="eta-chip">Hawthorne · 0.8mi</div>
+            <div class="blocks"><i></i><i></i><i></i><i></i><i></i></div>
+
+            <div class="marker">
+              <span class="beacon" id="demoBeacon"></span>
+              <div class="truck-pin" id="demoPin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 17V7a1 1 0 0 1 1-1h11v11"/>
+                  <path d="M13 10h5l3 3v4h-8z"/>
+                  <circle cx="6" cy="18" r="2"/>
+                  <circle cx="17" cy="18" r="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-sheet">
+            <div class="card-row">
+              <div>
+                <div class="truck-title">MEL'S DINER-ON-WHEELS</div>
+                <div class="truck-sub" id="demoHours">SE Hawthorne · Until 9pm tonight</div>
+              </div>
+              <span class="status-tag open" id="demoStatusTag">OPEN ●</span>
+            </div>
+            <button class="btn-direct" type="button" id="demoDirBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5-5 5-5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+              Get Directions
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-copy">
+      <span class="section-tag">Order 03 · Demo</span>
+      <h2>Flip the switch. Watch it light up.</h2>
+      <p>
+        This is the actual driver view. Tap <b>OPEN</b> or <b>CLOSED</b> — the live banner, status tag,
+        and beacon all update instantly. It's the same flow your customers see when they tap your link.
+      </p>
+
+      <div class="hero-ctas">
+        <button class="btn btn-primary" type="button"
+          data-cal-link="cameron-mccann-9prmcz/cwmccann"
+          data-cal-namespace="cwmccann"
+          data-cal-config='{"layout":"month_view","useSlotsViewOnSmallScreen":"true"}'>Get my truck on the map</button>
+        <a class="btn btn-ghost" href="#features">See features</a>
+      </div>
+
+      <div class="demo-stats">
+        <div class="stat"><div class="n">~2s</div><div class="l">to update status</div></div>
+        <div class="stat"><div class="n">0</div><div class="l">apps to install</div></div>
+        <div class="stat"><div class="n">1</div><div class="l">link, forever</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="about">
+  <div class="wrap">
+    <div class="stamp">★ Hand-Built · 2025 ★</div>
+    <p>
+      TruckTrack is built by <b style="color:var(--cream-2)">Cameron McCann</b> — independent developer
+      &amp; designer. I make small, focused tools for small, focused businesses. If you run a truck and
+      want to be easier to find, I'd love to help.
+    </p>
+    <p style="font-family: var(--mono); font-size: 14px; letter-spacing: 1px;">
+      <a href="https://cwmccann.pro" target="_blank" rel="noopener">cwmccann.pro</a>
+      &nbsp;·&nbsp;
+      <a href="/cdn-cgi/l/email-protection#c1a2b6ac81a2b6aca2a2a0afafefb1b3ae"><span class="__cf_email__" data-cfemail="ea899d87aa899d8789898b8484c49a9885">[email&#160;protected]</span></a>
+    </p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap foot-inner">
+    <div>
+      <span class="brand-name" style="font-size:22px">TRUCK<span class="dot" style="color:var(--yellow)">·</span>TRACK</span>
+      &nbsp;© 2025
+    </div>
+    <div class="foot-links">
+      <a href="https://cwmccann.pro" target="_blank" rel="noopener">cwmccann.pro</a>
+      <a href="/cdn-cgi/l/email-protection#74170319341703191717151a1a5a04061b"><span class="__cf_email__" data-cfemail="5b382c361b382c3638383a3535752b2934">[email&#160;protected]</span></a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ JS ============ -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Open/Closed toggle in demo
+  (function() {
+    const toggle = document.getElementById('demoToggle');
+    if (!toggle) return;
+    const btns = toggle.querySelectorAll('button');
+    const banner = document.getElementById('demoBanner');
+    const beacon = document.getElementById('demoBeacon');
+    const tag = document.getElementById('demoStatusTag');
+    const pin = document.getElementById('demoPin');
+    const hours = document.getElementById('demoHours');
+    const dirBtn = document.getElementById('demoDirBtn');
+
+    function setState(state) {
+      toggle.dataset.state = state;
+      btns.forEach(b => b.classList.toggle('active', b.dataset.state === state));
+      if (state === 'open') {
+        banner.innerHTML = '<span class="dot"></span> Live · Open';
+        banner.style.color = 'var(--neon)';
+        banner.style.boxShadow = '0 0 18px rgba(57,255,20,.45)';
+        beacon.style.background = 'var(--neon)';
+        beacon.style.boxShadow = '0 0 0 4px rgba(57,255,20,.35), 0 0 18px var(--neon)';
+        tag.className = 'status-tag open';
+        tag.textContent = 'OPEN ●';
+        pin.style.background = 'var(--red)';
+        hours.textContent = 'SE Hawthorne · Until 9pm tonight';
+        dirBtn.style.opacity = '1';
+        dirBtn.disabled = false;
+      } else {
+        banner.innerHTML = '<span class="dot" style="background:var(--red); box-shadow:0 0 10px var(--red);"></span> Closed for now';
+        banner.style.color = 'var(--red)';
+        banner.style.boxShadow = '0 0 18px rgba(230,57,70,.45)';
+        beacon.style.background = '#999';
+        beacon.style.boxShadow = '0 0 0 4px rgba(120,120,120,.25)';
+        tag.className = 'status-tag closed';
+        tag.textContent = 'CLOSED ●';
+        pin.style.background = '#525a78';
+        hours.textContent = 'Back tomorrow · 11am';
+        dirBtn.style.opacity = '.45';
+        dirBtn.disabled = true;
+      }
+    }
+    btns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+  })();
+
+  // Subtle parallax on hero phone
+  (function() {
+    const stage = document.querySelector('.hero .phone-stage');
+    if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    window.addEventListener('scroll', () => {
+      const y = Math.min(window.scrollY, 600);
+      stage.style.transform = `translateY(${y * -0.04}px)`;
+    }, { passive: true });
+  })();
+</script>
+
+<!-- Cal.com popup embed -->
+<script type="text/javascript">
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+
+  Cal("init", "cwmccann", { origin: "https://app.cal.com" });
+
+  Cal.ns.cwmccann("ui", {
+    theme: "dark",
+    cssVarsPerTheme: {
+      light: { "cal-brand": "#e63946" },
+      dark:  { "cal-brand": "#ffc857" },
+    },
+    hideEventTypeDetails: false,
+    layout: "month_view",
+  });
+</script>
+
+</body>
+</html>
